@@ -2,7 +2,7 @@
 
 ## Current source-of-truth boundary
 
-The public repository currently documents the architecture and known problems. The **actual deployed source was not provided** for:
+The public repository now includes a reviewed and sanitized implementation of these components, based on the private source archive received on November 29, 2026. **Production itself has not yet been updated.** The original private files reviewed were:
 
 - `/opt/vigil-lite/server.py`, templates, JS/CSS, and frontend assets;
 - `/usr/local/sbin/vigil-device-collector.py`;
@@ -10,7 +10,7 @@ The public repository currently documents the architecture and known problems. T
 - `/usr/local/sbin/vigil-history-collector.py`;
 - the Pro application, its dependencies, service unit, and proxy location.
 
-**Do not recreate the missing files from logs and call them production source.**
+The audited source files have now been imported. Do not copy a production database, secrets, or private network configuration into the public repository. Subsequent updates should use the reviewed deploy process.
 
 ## Safe extraction process
 
