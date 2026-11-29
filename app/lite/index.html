@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Vigil Lite / Infrastructure</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#050806;
+  --panel:#090d0a;
+  --panel-alt:#0b120e;
+  --line:#2a372d;
+  --line-soft:#202b23;
+  --fg:#eff7ef;
+  --muted:#829187;
+  --green:#32e58b;
+  --blue:#69cee3;
+  --amber:#edbc55;
+  --red:#ff7777;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.5 var(--mono)}
+header{height:52px;border-bottom:1px solid var(--line);background:#060a07;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,3.8vw,60px);gap:12px}
+.brand{font-weight:850;font-size:14px;letter-spacing:-.035em}
+.brand span{color:var(--green);font-size:11px;margin-left:9px}
+.topmeta{font-size:10px;color:var(--muted);display:flex;gap:16px;align-items:center}
+.blue{color:var(--blue)}.green{color:var(--green)}.amber{color:var(--amber)}.red{color:var(--red)}
+main{max-width:1700px;width:93%;margin:21px auto 55px}
+.panel{background:var(--panel);border:1px solid var(--line);margin-bottom:16px}
+.phead{min-height:70px;padding:13px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.path{color:var(--green);font-size:11px;font-weight:700}
+h1,h2{font-size:18px;letter-spacing:.065em;margin:3px 0 0;font-weight:750}
+.tag{font-size:10px;border:1px solid var(--line);padding:5px 8px;color:var(--muted)}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.hero-cell{padding:24px 21px;border-right:1px solid var(--line);min-width:0}
+.hero-cell:last-child{border:0}
+.lab{font-size:11px;letter-spacing:.07em;color:var(--muted);text-transform:uppercase}
+.hero-number{font-size:clamp(28px,4vw,53px);font-weight:900;letter-spacing:-.075em;line-height:1.1;margin:15px 0}
+.hero-number small{font-size:13px;color:var(--muted);letter-spacing:0}
+.sub{font-size:11px;color:var(--muted);line-height:1.6}
+.foot{background:#0e160e;border-top:1px solid var(--line);padding:15px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.progress{height:8px;background:#1c2921;margin:15px 0 5px;overflow:hidden}
+.progress>div{height:100%;background:var(--green);width:0;transition:width .25s}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{padding:17px;min-height:108px;border-right:1px solid var(--line)}
+.stat:last-child{border:0}
+.value{margin-top:10px;font-size:22px;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;text-align:left}
+th{font-size:11px;font-weight:500;letter-spacing:.045em;color:var(--muted)}
+th,td{padding:15px 17px;border-bottom:1px solid var(--line-soft)}
+tbody tr:last-child td{border-bottom:0}
+td{font-variant-numeric:tabular-nums}
+td:not(:first-child),th:not(:first-child){text-align:right}
+.indicator{font-weight:800}
+button{font:inherit;color:var(--fg);background:transparent;border:1px solid #435046;padding:9px 13px;cursor:pointer;border-radius:0}
+button:hover{border-color:var(--green);color:var(--green)}
+.notice{padding:12px 17px;color:var(--amber);background:#15150d;border-top:1px solid #50472b;font-size:11px}
+.footer{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:850px){
+.hero{grid-template-columns:1fr}
+.hero-cell{border-right:0;border-bottom:1px solid var(--line)}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat:nth-child(2){border-right:0}
+.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media(max-width:600px){
+main{width:calc(100% - 22px);margin-top:11px}
+header{padding:0 12px}
+.topmeta{gap:8px}
+.phead{align-items:flex-start;flex-direction:column}
+h1,h2{font-size:16px}
+.hero-cell{padding:18px 14px}
+.hero-number{font-size:39px}
+th,td{padding:12px 8px;font-size:10px}
+.value{font-size:17px}
+.stat{padding:12px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">vigil-lite<span>v0.2 / IRELAND</span></div>
+  <div class="topmeta">
+    <span class="blue">READ-ONLY</span>
+    <span id="globalStatus">[ CONNECTING ]</span>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <div class="phead">
+      <div><div class="path">~/traffic/total</div><h1>IRELAND TRAFFIC BUDGET</h1></div>
+      <span class="tag">ens5 / RX + TX</span>
+    </div>
+    <div class="hero">
+      <div class="hero-cell">
+        <div class="lab">TOTAL CONSUMED</div>
+        <div class="hero-number green" id="used">—</div>
+        <div class="sub">Recorded since baseline</div>
+      </div>
+      <div class="hero-cell">
+        <div class="lab">REMAINING BUDGET</div>
+        <div class="hero-number blue" id="remaining">—</div>
+        <div class="sub">Of 800 GB internal monthly threshold</div>
+      </div>
+      <div class="hero-cell">
+        <div class="lab">BUDGET UTILIZATION</div>
+        <div class="hero-number" id="percent">—</div>
+        <div class="progress"><div id="fill"></div></div>
+        <div class="sub" id="budgetStatus">Awaiting counter data</div>
+      </div>
+    </div>
+    <div class="foot">
+      <div><span class="lab">MONITORING SINCE </span>
+        <strong class="green" id="since">—</strong></div>
+      <div class="sub">Source: vnStat monthly RX + TX on ens5. Historical traffic before vnStat tracking may be missing. Not an AWS billing total.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="phead">
+      <div><div class="path">~/monitor</div><h2>INFRASTRUCTURE OVERVIEW</h2></div>
+      <button onclick="refresh()">[ refresh data ]</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="lab">IRELAND EXIT</div><div class="value green">Private</div><div class="sub">Default zone</div></div>
+      <div class="stat"><div class="lab">ZONE INTERFACES</div><div class="value" id="zoneCount">—</div><div class="sub">Configured monitoring entries</div></div>
+      <div class="stat"><div class="lab">RECENT HANDSHAKES</div><div class="value green" id="onlineCount">—</div><div class="sub">Within 180 seconds</div></div>
+      <div class="stat"><div class="lab">LAST UPDATE</div><div class="value blue" id="updated">—</div><div class="sub">Local browser time</div></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="phead">
+      <div><div class="path">~/zones/connections</div><h2>WIREGUARD CONNECTIONS</h2></div>
+      <span class="tag">LIVE / READ-ONLY</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ZONE / INTERFACE</th><th>HANDSHAKE</th><th>RECEIVED</th><th>SENT</th></tr></thead>
+        <tbody id="zones"></tbody>
+      </table>
+    </div>
+    <div class="notice">[i] Handshake freshness does not prove Internet egress is reachable. RX/TX values are raw WireGuard counters and may reset.</div>
+  </section>
+
+  
+<!-- VIGIL_ROUTING_POLICIES_V1 -->
+<section id="vigil-live-egress" style="margin-top:12px;border:1px solid #23352b;padding:16px;background:#0b100d;color:#d9eadf;font-family:inherit">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><div style="color:#38cb88;font-size:11px">~/routing/live</div><h2 style="margin:7px 0">FOUR-COUNTRY SMART ROUTING</h2></div>
+    <span id="vigil-egress-summary" style="font-size:12px;color:#e6b760">CHECKING…</span>
+  </div>
+  <div id="vigil-egress-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin-top:16px"></div>
+  <div style="font-size:11px;color:#8ba597;margin-top:14px" id="vigil-egress-updated">Live health checks every 60 seconds.</div>
+  <div style="font-size:11px;color:#8ba597;margin-top:6px">Fail-closed is configured separately; an egress check alone is not a leak test.</div>
+  <div id="vigil-budget-alert" style="margin-top:13px;font-size:12px"></div>
+</section>
+
+<div class="footer">
+    <span>VIGIL LITE / INFRASTRUCTURE MONITORING</span>
+    <span>AUTO REFRESH / 30 SEC · PRIVATE ACCESS</span>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const gb=n=>(n/1e9).toFixed(3)+' GB';
+async function refresh(){
+  try{
+    const response=await fetch('api/status',{cache:'no-store'});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    const d=await response.json(),b=d.budget;
+    const valid=b.valid&&b.limit>0;
+    const percent=valid?b.used/b.limit*100:0;
+    $('used').textContent=valid?gb(b.used):'N/A';
+    $('remaining').textContent=valid?gb(Math.max(0,b.limit-b.used)):'N/A';
+    $('percent').textContent=valid?percent.toFixed(2)+'%':'N/A';
+    $('fill').style.width=Math.min(100,percent)+'%';
+    $('fill').style.background=percent>=95?'var(--red)':percent>=70?'var(--amber)':'var(--green)';
+    $('budgetStatus').textContent=valid?b.level.toUpperCase():'COUNTER RESET / INVALID';
+    $('budgetStatus').className='sub '+(!valid||percent>=95?'red':percent>=70?'amber':'green');
+    $('since').textContent=b.start||'—';
+    const tbody=$('zones');
+    tbody.replaceChildren();
+    let online=0;
+    for(const z of d.zones){
+      const fresh=z.age!==null&&z.age<180;
+      if(fresh)online++;
+      const tr=document.createElement('tr');
+      const values=[
+        z.name+' / '+z.interface,
+        z.age===null?'[ NO HANDSHAKE ]':fresh?'[ RECENT ] '+z.age+'s':'[ STALE ] '+z.age+'s',
+        gb(z.rx),gb(z.tx)
+      ];
+      values.forEach((v,i)=>{
+        const td=document.createElement('td');
+        td.textContent=v;
+        if(i===1)td.className=fresh?'green':'amber';
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+    $('zoneCount').textContent=d.zones.length;
+    $('onlineCount').textContent=online+' / '+d.zones.length;
+    $('updated').textContent=new Date().toLocaleTimeString();
+    $('globalStatus').textContent='[ MONITORING ]';
+    $('globalStatus').className='green';
+  }catch(e){
+    $('globalStatus').textContent='[ API ERROR ]';
+    $('globalStatus').className='red';
+    $('budgetStatus').textContent=String(e);
+  }
+}
+refresh();
+setInterval(refresh,30000);
+</script>
+<script id="vigil-live-script">
+(function(){
+  const row=document.getElementById('vigil-egress-grid');
+  const summary=document.getElementById('vigil-egress-summary');
+  const updated=document.getElementById('vigil-egress-updated');
+  const budget=document.getElementById('vigil-budget-alert');
+  const names={ireland:'🇮🇪 IRELAND',turkey:'🇹🇷 TURKEY',oman:'🇴🇲 OMAN',iran:'🇮🇷 IRAN'};
+  async function update(){
+    try {
+      const r=await fetch('api/status',{cache:'no-store'});
+      if(!r.ok) throw Error('API '+r.status);
+      const data=await r.json();
+      const e=data.egress||{};
+      const stale=!!e.stale;
+      row.replaceChildren();
+      const countries=e.countries||[];
+      for(const c of countries){
+        const card=document.createElement('div');
+        card.style.cssText='border:1px solid #263d30;padding:12px;min-height:92px;background:#0e1510';
+        const title=document.createElement('div');
+        title.style.cssText='font-size:12px;font-weight:bold';
+        title.textContent=names[c.country]||c.country;
+        const ip=document.createElement('div');
+        ip.style.cssText='font-size:11px;color:#91a89a;margin:7px 0';
+        ip.textContent=c.public_ip_observed?'Exit IP observed':'No exit IP observed';
+        const status=document.createElement('div');
+        const good=(c.proxy_reachable??c.healthy)&&!stale;
+        status.style.cssText='font-size:12px;color:'+(good?'#38ce8b':'#e7b55c');
+        status.textContent=stale?'STALE':good?(c.expected_ip_match===false?'REACHABLE · IP MISMATCH':'HEALTHY'):(c.error||'UNREACHABLE').toUpperCase();
+        card.append(title,ip,status);row.append(card);
+      }
+      const ok=countries.filter(c=>c.healthy).length;
+      const ready=e.routing_active&&!stale;
+      summary.textContent=stale?'MONITOR DATA STALE':ready?'ROUTING ACTIVE · '+ok+'/4 HEALTHY':'ROUTING NOT VERIFIED · '+ok+'/4 HEALTHY';
+      summary.style.color=ready&&ok===4?'#38ce8b':'#e7b55c';
+      updated.textContent='Checked: '+(e.checked_at||'unavailable')+' · Policy '+(e.policy_installed?'ON':'OFF')+' · Guard '+(e.firewall_guard_installed?'ON':'OFF')+' · Engine '+(e.engine_active?'ON':'OFF');
+      const b=data.budget||{};
+      if(b.valid&&b.limit>0){
+        const pct=b.used/b.limit*100;
+        const thresholds=[50,70,85,95,100].filter(n=>pct>=n);
+        const level=thresholds.length?thresholds[thresholds.length-1]:null;
+        budget.textContent=level===null?'800 GB monthly threshold · '+pct.toFixed(2)+'% used':('⚠ BUDGET ALERT '+level+'% THRESHOLD · '+pct.toFixed(2)+'% used');
+        budget.style.color=level===null?'#91a89a':level>=95?'#ee756e':'#e7b55c';
+      } else {budget.textContent='Monthly traffic data unavailable';budget.style.color='#e7b55c';}
+    }catch(err){summary.textContent='DASHBOARD DATA ERROR';updated.textContent=String(err);}
+  }
+  update();setInterval(update,60000);
+})();
+</script>
+<section id="vigil-devices-section" style="margin-top:16px;padding:16px;border:1px solid #284336;background:#0c120f;color:#d8eadf">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px"><div><small style="color:#3dd18d">~/devices/live</small><h2>PRO WI-FI DEVICES</h2></div><span id="vigil-device-summary">LOADING…</span></div>
+<div style="overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse;min-width:710px"><thead><tr><th>DEVICE / OS</th><th>IP</th><th>WI-FI</th><th>DOWNLOAD TODAY</th><th>UPLOAD TODAY</th><th>MONTH TOTAL</th></tr></thead><tbody id="vigil-device-rows"></tbody></table></div>
+<p id="vigil-device-note" style="font-size:11px;opacity:.7">Usage starts with collector installation; Wi-Fi association determines online status.</p>
+</section>
+<script id="vigil-devices-js">
+(()=>{
+const $=id=>document.getElementById(id), fmt=n=>((Number(n)||0)/1e9).toFixed(3)+' GB';
+async function refreshDevices(){
+try{
+const response=await fetch('api/devices',{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);
+const d=await response.json(), rows=$('vigil-device-rows');rows.replaceChildren();
+for(const item of (d.devices||[])){
+const tr=document.createElement('tr');
+const cols=[item.hostname+' / '+item.kind+' / '+item.os+' / '+item.mac,item.ip,item.online===null?'UNKNOWN':item.online?'ONLINE':'NOT ASSOCIATED',fmt(item.today_download),fmt(item.today_upload),fmt(item.month_download+item.month_upload)];
+for(const c of cols){const td=document.createElement('td');td.textContent=c;td.style.cssText='padding:10px 7px;border-bottom:1px solid #274030';tr.appendChild(td)}
+rows.appendChild(tr);
+}
+const age=d.checked_at?(Date.now()-Date.parse(d.checked_at))/1000:Infinity;
+$('vigil-device-summary').textContent=(d.stale||age>180)?'DATA STALE · ONLINE UNKNOWN':d.online_count+' ONLINE · '+d.total_count+' LEASED';
+$('vigil-device-note').textContent='Updated '+(d.checked_at||'never')+' · Accounting starts at installation; registration-table is used for online status. DHCP bound ≠ online.';
+}catch(error){$('vigil-device-summary').textContent='MONITOR ERROR';$('vigil-device-note').textContent=String(error)}
+}
+refreshDevices();setInterval(refreshDevices,60000);
+})();
+</script>
+<section id="vigil-history-panel" style="margin-top:16px;padding:16px;border:1px solid #284336;background:#0c120f;color:#d8eadf">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small style="color:#3dd18d">~/traffic/history</small><h2>DAILY TRAFFIC</h2></div><span id="vh-monitor-since" style="font-size:12px;opacity:.85">MONITORING SINCE —</span></div>
+<div style="font-size:11px;opacity:.7;margin:8px 0">ens5 · vnStat daily totals (UTC) · download (RX), upload (TX), combined total</div>
+<div style="overflow-x:auto"><svg id="vh-chart" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Daily upload download and total bar chart" style="width:100%;min-width:500px;min-height:240px"></svg></div>
+<div id="vh-chart-note" style="font-size:11px;opacity:.75"></div>
+</section>
+<section id="vh-devices-panel" style="margin-top:16px;padding:16px;border:1px solid #284336;background:#0c120f;color:#d8eadf">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><small style="color:#3dd18d">~/devices/history</small><h2>PRO WI-FI DEVICES · ALL SEEN</h2></div><button id="vh-export-json" type="button" style="background:#15281d;border:1px solid #3b8c62;color:#bbf6d4;padding:9px 13px;cursor:pointer">EXPORT FULL JSON</button></div>
+<div id="vh-device-summary" style="font-size:12px;margin:9px 0">LOADING…</div>
+<div style="overflow-x:auto"><table style="width:100%;font-size:12px;border-collapse:collapse;min-width:760px"><thead><tr><th>DEVICE / OS</th><th>IP / MAC</th><th>STATUS / LAST ASSOCIATED</th><th>DOWNLOAD ALL TIME</th><th>UPLOAD ALL TIME</th><th>TOTAL</th></tr></thead><tbody id="vh-device-rows"></tbody></table></div>
+<div style="font-size:11px;opacity:.7;margin-top:8px">Online first, then most recently connected. Cumulative accounting begins with collected snapshots, not before.</div></section>
+<style id="vh-hide-old-devices">#vigil-devices-section{display:none!important}</style>
+<script id="vigil-history-js">
+(()=>{
+const $=id=>document.getElementById(id),gb=n=>(Number(n||0)/1e9).toFixed(3)+' GB';
+let history=null;
+const td=(tr,value)=>{let e=document.createElement('td');e.textContent=value;e.style.cssText='padding:9px 7px;border-bottom:1px solid #274030';tr.appendChild(e)};
+function makeChart(days){
+const svg=$('vh-chart'),ns='http://www.w3.org/2000/svg';while(svg.firstChild)svg.removeChild(svg.firstChild);
+const recent=days.slice(-21),width=Math.max(540,recent.length*38+95),height=265;svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+const make=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,String(v)));if(text!==undefined)e.textContent=text;svg.appendChild(e);return e;};
+if(!recent.length){make('text',{x:12,y:36,fill:'#c8ddce'},'No daily vnStat records available');return;}
+let max=Math.max(1,...recent.map(x=>Number(x.total)||0));const sy=v=>175*(Number(v)||0)/max;
+make('line',{x1:55,x2:width-5,y1:210,y2:210,stroke:'#638573'});
+recent.forEach((d,i)=>{const x=60+i*38;[['download','#47bd84',0],['upload','#e5b46a',10],['total','#85a8e8',20]].forEach(([key,color,offset])=>{const val=d[key]||0,barHeight=sy(val);make('rect',{x:x+offset,y:210-barHeight,width:9,height:Math.max(0,barHeight),fill:color});});make('text',{x:x+10,y:227,fill:'#b1c6b7','font-size':9,'text-anchor':'middle'},d.date.slice(5));});
+make('text',{x:5,y:25,fill:'#adc0b3','font-size':10},(max/1e9).toFixed(2)+' GB');
+make('text',{x:55,y:253,fill:'#47bd84','font-size':11},'■ Download');make('text',{x:170,y:253,fill:'#e5b46a','font-size':11},'■ Upload');make('text',{x:264,y:253,fill:'#85a8e8','font-size':11},'■ Total');
+}
+function show(){if(!history)return;let d=history;
+$('vh-monitor-since').textContent='MONITORING SINCE '+(d.monitoring_since||'UNKNOWN');
+$('vh-chart-note').textContent=d.daily_source+' · '+d.daily.length+' days available. History is limited to vnStat retention.';
+makeChart(d.daily||[]);
+let rows=$('vh-device-rows');rows.replaceChildren();let online=0;
+for(let v of d.devices||[]){if(v.online)online++;let tr=document.createElement('tr');
+td(tr,(v.hostname||'Unknown')+' / '+(v.kind||'Unknown')+' / '+(v.os||'Unknown'));
+td(tr,(v.ip||'—')+' / '+(v.mac||'—'));
+td(tr,(v.online===null?'UNKNOWN':v.online?'ONLINE':'OFFLINE')+' · '+(v.last_online||'not yet observed'));
+td(tr,gb(v.download_total));td(tr,gb(v.upload_total));td(tr,gb(v.total));rows.appendChild(tr);}
+$('vh-device-summary').textContent=(d.stale?'DATA STALE · ONLINE UNKNOWN':online+' ONLINE')+' · '+(d.devices||[]).length+' KNOWN · Last sample '+(d.checked_at||'unknown');
+// Add tracked totals beside existing live WireGuard RX/TX rows, only when interface label matches.
+const wg=d.wg||{};
+document.querySelectorAll('tr').forEach(tr=>{if(tr.closest('#vh-devices-panel'))return;const text=(tr.textContent||'');for(let iface of Object.keys(wg)){if(!text.includes(iface))continue;let cell=tr.querySelector('[data-vh-wg]');if(!cell){cell=document.createElement('td');cell.setAttribute('data-vh-wg',iface);cell.style.cssText='font-size:11px;padding:7px;color:#a6e2ba';tr.appendChild(cell);}cell.textContent='CUMULATIVE RX '+gb(wg[iface].rx)+' · TX '+gb(wg[iface].tx)+' · TOTAL '+gb(wg[iface].total);break;}});
+}
+async function refresh(){try{const r=await fetch('api/history',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);history=await r.json();show();}catch(e){$('vh-device-summary').textContent='History monitor error: '+String(e);}}
+$('vh-export-json').addEventListener('click',()=>{if(!history)return;const data={exported_at:new Date().toISOString(),monitoring_since:history.monitoring_since,devices:history.devices,notes:history.notes,checked_at:history.checked_at};const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='vigil-pro-devices-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+// Display policy mapping and emphasize observed IP in existing live country cards.
+const labels={ireland:'Default / all unmatched destinations',turkey:'Google services',oman:'YouTube and googlevideo',iran:'.ir domains + Iran GeoIP/GeoSite'};
+function enhanceEgress(){let grid=document.getElementById('vigil-egress-grid');if(!grid)return;Array.from(grid.children).forEach(card=>{let title=card.firstElementChild,ip=card.children[1];if(ip){ip.style.fontWeight='800';ip.style.fontSize='16px';ip.style.color='#d7f4e4';}const key=Object.keys(labels).find(k=>(title?.textContent||'').toLowerCase().includes(k));if(key){let note=card.querySelector('.vh-policy');if(!note){note=document.createElement('div');note.className='vh-policy';note.style.cssText='margin-top:8px;color:#a3bdab;font-size:11px';card.appendChild(note);}note.textContent='Policy: '+labels[key];}});}
+refresh();setInterval(refresh,60000);setInterval(enhanceEgress,1000);
+})();
+</script>
+<script id="vh-monitor-since-live">(async()=>{try{let d=await (await fetch('api/history',{cache:'no-store'})).json();document.querySelectorAll('*').forEach(el=>{if(el.children.length===0&&el.textContent&&el.textContent.includes('2026-11-01T00:00:00Z'))el.textContent=el.textContent.replace('2026-11-01T00:00:00Z',d.monitoring_since||'Unknown');});}catch(e){}})();</script>
+<style id="vigil-v2-pro-patch">
+#vh-chart{width:100%!important;max-height:210px!important;height:210px!important;min-height:0!important;display:block}
+#vigil-history-panel{max-width:100%;overflow:hidden}
+#vigil-history-panel>div:has(> #vh-chart){max-height:222px}
+#vigil-history-panel svg rect{cursor:crosshair;transition:opacity .15s}
+#vigil-history-panel svg rect:hover{opacity:.68}
+#vigil-v2-pro-nav{border:1px solid #578b75;background:#17332b;color:#dcffeb;border-radius:9px;padding:8px 13px;font-size:12px;font-weight:750;text-decoration:none}
+#vigil-v2-pro-tip{pointer-events:none;position:fixed;z-index:9999;display:none;background:#1a2934;color:#fff;border:1px solid #526c7c;border-radius:8px;padding:8px 11px;font-size:11px}
+</style><script id="vigil-v2-pro-patch-script">(()=>{
+const a=document.createElement('a');a.id='vigil-v2-pro-nav';a.href=(location.pathname.endsWith('/pro/')?'../':'./');a.textContent='← LITE';
+const all=[...document.querySelectorAll('header, [class*=header], [class*=top]')];
+let near=all.find(x=>/vigil|version|\bv\d+\.\d+/i.test(x.textContent||''));
+if(near)near.appendChild(a);else{a.style.cssText+=';position:fixed;top:15px;right:15px;z-index:9998';document.body.appendChild(a)}
+const tip=document.createElement('div');tip.id='vigil-v2-pro-tip';document.body.appendChild(tip);
+const fmt=v=>`${Number(v||0).toLocaleString()} bytes`;
+const sync=()=>{const svg=document.getElementById('vh-chart');if(!svg)return;
+svg.querySelectorAll('rect').forEach(rect=>{if(rect.dataset.v2Tip)return;rect.dataset.v2Tip='1';
+const color=(rect.getAttribute('fill')||'').toLowerCase();const type=color==='#47bd84'?'Download':color==='#e5b46a'?'Upload':color==='#85a8e8'?'Total':'Traffic';
+rect.addEventListener('mouseenter',()=>{let t=rect.querySelector('title');tip.textContent=(t?.textContent||type+' · Hover for value in Lite');tip.style.display='block'});
+rect.addEventListener('mousemove',e=>{tip.style.left=Math.min(e.clientX+12,window.innerWidth-220)+'px';tip.style.top=Math.max(8,e.clientY-45)+'px'});
+rect.addEventListener('mouseleave',()=>tip.style.display='none');
+});};
+// Add exact values as <title> based on persisted daily rows; no fabricated data.
+let latest=[];
+fetch('api/history',{cache:'no-store'}).then(r=>r.json()).then(j=>{latest=(j.daily||[]).slice(-21);setTimeout(annotate,250)}).catch(()=>{});
+function annotate(){let svg=document.getElementById('vh-chart');if(!svg)return;
+const bars=[...svg.querySelectorAll('rect')];if(latest.length&&bars.length===latest.length*3){bars.forEach((rect,i)=>{const d=latest[Math.floor(i/3)];const key=['download','upload','total'][i%3];let title=rect.querySelector('title');if(!title){title=document.createElementNS('http://www.w3.org/2000/svg','title');rect.appendChild(title)}title.textContent=`${d.date} · ${key}: ${fmt(d[key])}`})}sync()}
+setInterval(annotate,1200);setTimeout(annotate,1000);
+})();</script></body>
+</html>
