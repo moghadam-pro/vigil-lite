@@ -2,7 +2,11 @@
 
 ## Current status
 
-The update tool is available, but this repository is presently documentation-only. The updater **refuses to modify production** until the original Lite backend, HTML views and three collectors have been imported under `app/`. It does not install fabricated placeholder code.
+The reviewed Lite backend, both Lite and Pro HTML views, and three collectors are now imported under `app/`. The updater will still **refuse to modify production** until the two private JSON configuration files have been created on the server and syntax validation passes. The deployed service remains unchanged until the operator explicitly runs `--apply`.
+
+## Private configuration bootstrap (one time)
+
+Before first deployment, download and review `scripts/bootstrap-private-config.py` on the existing server, then run `sudo python3` on that local copy. It discovers previous hard-coded settings and prompts for router SSH destination, key location, client subnet, and private expected egress endpoints. It writes `/etc/vigil-lite/device-collector.json` and `/etc/vigil-lite/egress-regions.json` with restricted permissions, never to GitHub. Verify the router SSH path separately; a successful bootstrap does not fix a blocked router management port.
 
 ## Operator workflow
 
