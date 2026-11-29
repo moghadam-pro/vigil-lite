@@ -3,8 +3,8 @@
 set -Eeuo pipefail
 umask 077
 REPO=https://github.com/moghadam-pro/vigil-lite.git
-REF="$""{VIGIL_REF:-main}"
-MODE="$""{1:---check}"
+REF="${VIGIL_REF:-main}"
+MODE="${1:---check}"
 ROOT=/opt/vigil-lite
 COLLECTORS=/usr/local/sbin
 BACKUPS=/var/backups/vigil-lite
