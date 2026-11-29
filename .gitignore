@@ -43,3 +43,12 @@ build/
 production/
 server-export/
 raw-config/
+
+# Local-only runtime configuration and staging exports
+local-config/
+private-config/
+*.sqlite-wal
+*.sqlite-shm
+*.zip
+*.tar.gz
+*source-review*
