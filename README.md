@@ -32,6 +32,7 @@ Vigil Lite is an operations dashboard project with **Lite** and **Pro** views. T
 
 - [Architecture and data flow](docs/architecture.md)
 - [Deployment and recovery runbook](docs/deployment.md)
+- [GitHub-to-server update procedure](docs/github-deployment.md)
 - [Issue investigation and prioritized fixes](docs/known-issues.md)
 - [Monitoring data contracts and freshness semantics](docs/data-contract.md)
 - [Sanitized engineering handoff](docs/engineering-handoff.md)
