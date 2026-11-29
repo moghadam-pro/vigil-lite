@@ -10,8 +10,14 @@ from pathlib import Path
 if os.geteuid() != 0:
     raise SystemExit('Run with sudo on the original production server')
 config_dir = Path('/etc/vigil-lite')
-config_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-os.chmod(config_dir, 0o700)
+# The directory may already contain the Nginx Basic Auth file.
+# Preserve existing directory ownership and access modes: tightening an
+# existing directory to 0700 breaks Nginx's ability to read htpasswd.
+if not config_dir.exists():
+    config_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+    os.chmod(config_dir, 0o700)
+elif not config_dir.is_dir():
+    raise SystemExit('Configuration location exists but is not a directory')
 
 def save(name, value):
     p = config_dir / name
