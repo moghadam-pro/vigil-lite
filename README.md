@@ -2,7 +2,7 @@
 
 **Self-hosted, read-only observability for VPN infrastructure, routing health, traffic, and connected devices.**
 
-Vigil Lite is an operations dashboard project with **Lite** and **Pro** views. This public repository is a **sanitized documentation and recovery baseline** built from the November 2026 operations record. The Python backend, three collectors, configuration bootstrap, and regression test have been imported as reviewed source. The two original HTML views **have not yet been imported**. Deployment remains blocked by the required-file gate until those audited UI files are present. Do not treat this repository as a byte-for-byte backup or a ready-to-deploy production release.
+Vigil Lite is an operations dashboard project with **Lite** and **Pro** views. This public repository is a **sanitized documentation and recovery baseline** built from the November 2026 operations record. The reviewed Python backend, both Lite and Pro HTML views, three collectors, private-configuration bootstrap, regression tests, and an operator-triggered deployment script are now available in this repository. Production deployment is intentionally **manual** and requires server-owned private JSON configuration and a successful dry run. Do not treat this repository as a byte-for-byte backup or a ready-to-deploy production release.
 
 ## What it monitors
 
@@ -67,7 +67,7 @@ All endpoints, proxy destinations, secrets, certificates, and network addresses 
 
 ## Development priorities
 
-1. Import an audited, redacted copy of actual production code and static assets.
+1. Validate the imported reviewed source with CI and a server dry run.
 2. Repair device collection through the active management transport; return **Unknown** on telemetry loss rather than reusing an old **Online** flag.
 3. Reconcile egress reachability independently from an expected public IP comparison, and record failure reasons.
 4. Restore the Pro reverse-proxy/service split without affecting Lite.
@@ -80,7 +80,7 @@ Do not commit private/public infrastructure IPs, secret routes, authenticated da
 
 ## Source and limitations
 
-The documentation reconstructs the known implementation and incidents from an operator-supported troubleshooting session dated November 29, 2026. Some internals were observed only via shell outputs rather than full file inspection. The backend and collectors are available as reviewed public-safe source. The original deployed **Lite and Pro HTML views are not yet available in this repository**; a complete independent deployment must not be claimed until those files are imported and tested.
+The documentation reconstructs the known implementation and incidents from an operator-supported troubleshooting session dated November 29, 2026. Some internals were observed only via shell outputs rather than full file inspection. The reviewed backend, Lite and Pro HTML views, and collectors are available as public-safe source. Live production has **not** been updated, and a full end-to-end rollout (including private configuration and router telemetry access) remains to be validated.
 
 ## License
 
