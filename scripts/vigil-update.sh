@@ -64,6 +64,15 @@ with open(sys.argv[1],encoding="utf-8") as file:
 PY
 done
 echo "Validated: Lite server, two HTML entrypoints, three collectors."
+echo "=== PRIVATE CONFIG PRECHECK ==="
+for cfg in /etc/vigil-lite/device-collector.json /etc/vigil-lite/egress-regions.json; do
+  if [[ ! -s "$cfg" ]]; then
+    echo "NOT DEPLOYABLE: missing private config $cfg" >&2
+    echo "Before deploying, run the reviewed scripts/bootstrap-private-config.py on the server while old code is still in place." >&2
+    exit 4
+  fi
+  python3 -m json.tool "$cfg" >/dev/null
+done
 echo "Will not modify: config, secrets, database, nginx, WireGuard, SSTP, router or routing rules."
 if [[ "$MODE" == --check ]]; then
   echo "DRY RUN ONLY: no production changes."
