@@ -1,0 +1,45 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.ovpn
+*.conf.local
+*.secrets
+.htpasswd
+id_*
+*private*
+*credentials*
+*token*
+
+# Local state and logs
+*.db
+*.sqlite
+*.sqlite3
+*.jsonl
+data/
+state/
+backups/
+logs/
+*.log
+*.log.*
+*.bak
+*.bak.*
+*.swp
+*.tmp
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
+
+# Sensitive production exports
+production/
+server-export/
+raw-config/
