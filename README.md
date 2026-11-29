@@ -2,7 +2,7 @@
 
 **Self-hosted, read-only observability for VPN infrastructure, routing health, traffic, and connected devices.**
 
-Vigil Lite is an operations dashboard project with **Lite** and **Pro** views. This public repository is a **sanitized documentation and recovery baseline** built from the November 2026 operations record. The original deployed application and its full source files are still hosted on the operator's server and **have not yet been imported**. Do not treat this repository as a byte-for-byte backup or a ready-to-deploy production release.
+Vigil Lite is an operations dashboard project with **Lite** and **Pro** views. This public repository is a **sanitized documentation and recovery baseline** built from the November 2026 operations record. The Python backend, three collectors, configuration bootstrap, and regression test have been imported as reviewed source. The two original HTML views **have not yet been imported**. Deployment remains blocked by the required-file gate until those audited UI files are present. Do not treat this repository as a byte-for-byte backup or a ready-to-deploy production release.
 
 ## What it monitors
 
@@ -80,7 +80,7 @@ Do not commit private/public infrastructure IPs, secret routes, authenticated da
 
 ## Source and limitations
 
-The documentation reconstructs the known implementation and incidents from an operator-supported troubleshooting session dated November 29, 2026. Some internals were observed only via shell outputs rather than full file inspection. The deployed **Lite and Pro sources are not yet available in this repository** and must be exported, reviewed, and tested before any claim of complete reproduction.
+The documentation reconstructs the known implementation and incidents from an operator-supported troubleshooting session dated November 29, 2026. Some internals were observed only via shell outputs rather than full file inspection. The backend and collectors are available as reviewed public-safe source. The original deployed **Lite and Pro HTML views are not yet available in this repository**; a complete independent deployment must not be claimed until those files are imported and tested.
 
 ## License
 
