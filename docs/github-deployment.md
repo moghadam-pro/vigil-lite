@@ -1,0 +1,52 @@
+# GitHub-to-server deployment
+
+## Current status
+
+The update tool is available, but this repository is presently documentation-only. The updater **refuses to modify production** until the original Lite backend, HTML views and three collectors have been imported under `app/`. It does not install fabricated placeholder code.
+
+## Operator workflow
+
+1. Edit and review the public repository; merge an approved change.
+2. On the Ireland server, fetch the exact updater:
+   ```bash
+   curl -fsSL https://raw.githubusercontent.com/moghadam-pro/vigil-lite/main/scripts/vigil-update.sh -o /tmp/vigil-update.sh
+   less /tmp/vigil-update.sh
+   sudo bash /tmp/vigil-update.sh --check
+   ```
+3. When check passes and the change is approved, run in an interactive SSH terminal:
+   ```bash
+   sudo bash /tmp/vigil-update.sh --apply
+   ```
+   Confirm by typing `DEPLOY`.
+4. Prefer a reviewed tag or commit using `VIGIL_REF` rather than a moving branch for production:
+   ```bash
+   sudo VIGIL_REF=v1.0.0 bash /tmp/vigil-update.sh --check
+   sudo VIGIL_REF=v1.0.0 bash /tmp/vigil-update.sh --apply
+   ```
+
+## Explicit file allowlist
+
+- `app/lite/server.py` -> `/opt/vigil-lite/server.py`
+- `app/lite/index.html` -> `/opt/vigil-lite/index.html`
+- `app/lite/lite.html` -> `/opt/vigil-lite/lite.html`
+- `app/collectors/vigil-device-collector.py` -> deployed collector
+- `app/collectors/vigil-egress-collector.py` -> deployed collector
+- `app/collectors/vigil-history-collector.py` -> deployed collector
+
+No database, authentication configuration, credentials, SSH keys, certificates, environment, private addresses or service configuration is transferred. Only the Lite service is restarted. The three collectors continue on their existing schedules. **Pro is not included until its deployed source and service boundary are inspected.**
+
+## Backup and rollback
+
+On apply, the updater copies all allowlisted production files to a timestamped private directory under `/var/backups/vigil-lite`. It attempts to restore them if an installation command or the Lite process restart fails.
+
+A successful process restart is **not** a full functional test. If pages, API, or collector functionality fail after a successful restart, operator-driven rollback from that private backup is still necessary. Do not restart routing, firewall or VPN services in a dashboard rollback.
+
+## Required safety work
+
+- Import real source from the server after manual secret scanning and rewriting hard-coded addresses into locally supplied configuration.
+- Introduce masked interactive prompts for *new* required private values; existing private config remains server-side and must not be overwritten. No prompt is currently necessary.
+- Build Lite and Pro smoke tests, basic static validation, and CI secret-scanning.
+- Add a dedicated Pro deployment after auditing Nginx routing and any Pro service.
+- Move to atomic versioned releases and a documented database migration procedure before enabling unattended updates.
+
+Never publish live monitoring data or secret-bearing backups to this repository. Do not use an unreviewed `curl | bash` shortcut.
