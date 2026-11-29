@@ -1,0 +1,52 @@
+name: Public source safety checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python syntax check
+        run: |
+          python3 - <<'PY'
+          import ast
+          from pathlib import Path
+          for p in Path("app").rglob("*.py"):
+              ast.parse(p.read_text(encoding="utf-8"), filename=str(p))
+              print("OK", p)
+          PY
+      - name: Reject unexpected hardcoded infrastructure IPv4
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import ipaddress
+          import re
+          allowed = {"127.0.0.1", "1.1.1.1"}
+          bad = []
+          for p in Path("app").rglob("*"):
+              if not p.is_file() or p.suffix not in {".py", ".html", ".js", ".css"}:
+                  continue
+              for match in set(re.findall(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.])", p.read_text(encoding="utf-8"))):
+                  try:
+                      ipaddress.IPv4Address(match)
+                  except ValueError:
+                      continue
+                  if match not in allowed:
+                      bad.append((str(p), match))
+          if bad:
+              raise SystemExit("Unsafe IP literals in source: "+repr(bad))
+          print("No unexpected IPv4 literals")
+          PY
+      - name: Pro and Lite smoke test (once all source files are present)
+        run: |
+          if test -f app/lite/server.py && test -f app/lite/index.html && test -f app/lite/lite.html; then
+            python3 tests/test_routes.py
+          else
+            echo "Source import incomplete; smoke test not yet available"
+          fi
